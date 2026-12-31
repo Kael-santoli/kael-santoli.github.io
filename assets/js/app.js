@@ -1,445 +1,362 @@
 (function () {
-  const data = window.CYBER_PORTFOLIO;
-  const root = document.getElementById("appRoot");
-  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-  const navToggle = document.getElementById("navToggle");
-  const mainNav = document.getElementById("mainNav");
-  const modalBackdrop = document.getElementById("modalBackdrop");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalBadge = document.getElementById("modalBadge");
-  const modalBody = document.getElementById("modalBody");
-  const modalClose = document.getElementById("modalClose");
+  const D = window.CYBER_NOTES;
+  const mainCol = document.getElementById("mainCol");
+  const rightRail = document.getElementById("rightRail");
+  const sideNavLinks = Array.from(document.querySelectorAll(".side-link"));
+  const sidebar = document.getElementById("sidebar");
+  const mobileBtn = document.getElementById("mobileMenuBtn");
 
-  let termHistory = [
-    { type: "cmd", text: "whoami" },
-    { type: "ok", text: "lymax1337 (Kael-santoli) — Cybersecurity & DFIR Practitioner" },
-    { type: "cmd", text: "cat focus.txt" },
-    { type: "out", text: "Red Team Foundations · Blue Team / Sherlocks · Linux & Python Tooling" },
-  ];
-  let labFilter = "all";
-  let labQuery = "";
+  let filterCat = "all";
+  let searchQ = "";
 
-  function getRoute() {
-    const h = window.location.hash.replace(/^#/, "") || "/";
-    return ["/", "/labs", "/projects", "/roadmap", "/content"].includes(h) ? h : "/";
+  if (mobileBtn) {
+    mobileBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
   }
 
-  function setActiveNav(route) {
-    navLinks.forEach((a) => a.classList.toggle("active", a.dataset.route === route));
-    mainNav.classList.remove("open");
-  }
-
-  function openModal(badge, title, bodyHtml) {
-    modalBadge.textContent = badge;
-    modalTitle.textContent = title;
-    modalBody.innerHTML = bodyHtml;
-    modalBackdrop.classList.add("open");
-    modalBackdrop.setAttribute("aria-hidden", "false");
-  }
-
-  function closeModal() {
-    modalBackdrop.classList.remove("open");
-    modalBackdrop.setAttribute("aria-hidden", "true");
-  }
-
-  modalClose.addEventListener("click", closeModal);
-  modalBackdrop.addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
-  navToggle.addEventListener("click", () => mainNav.classList.toggle("open"));
-
-  function runTerminalCmd(raw) {
-    const cmd = raw.trim().toLowerCase();
-    if (!cmd) return;
-    termHistory.push({ type: "cmd", text: raw.trim() });
-    if (cmd === "clear") {
-      termHistory = [];
-    } else if (cmd === "help") {
-      termHistory.push({ type: "gold", text: "Comandos: whoami | skills | labs | projects | roadmap | socials | clear" });
-    } else if (cmd === "whoami") {
-      termHistory.push({ type: "ok", text: "lymax1337 · Kael-santoli | Cisco Intro to Cyber | Kali WSL + HTB" });
-    } else if (cmd === "skills") {
-      termHistory.push({ type: "out", text: data.arsenal.join(" · ") });
-    } else if (cmd === "labs") {
-      termHistory.push({ type: "gold", text: "Resueltos: Archetype (Starting Point), Brutus (DFIR), CincoDeTiburon (PCAP/XOR)" });
-    } else if (cmd === "projects") {
-      termHistory.push({ type: "out", text: "Wireshark SuperLab · Kali HTB Launcher · writype-HTB · Tor Lab · AutoSub Studio" });
-    } else if (cmd === "roadmap") {
-      termHistory.push({ type: "gold", text: "Objetivo: Junior Pentester / SOC Tier 1 · +20 Writeups · Tooling en Python" });
-    } else if (cmd === "socials") {
-      termHistory.push({ type: "ok", text: "GitHub: github.com/Kael-santoli | YouTube: Kali Linux desde Cero" });
-    } else {
-      termHistory.push({ type: "out", text: `zsh: command not found: ${cmd}. Prueba 'help'.` });
-    }
-    renderTerminalLines();
-  }
-
-  function renderTerminalLines() {
-    const box = document.getElementById("termOutput");
-    if (!box) return;
-    box.innerHTML = termHistory
-      .map((item) => {
-        if (item.type === "cmd") {
-          return `<div class="term-line"><span class="term-prompt">lymax@eclipse</span>:<span class="term-path">~/ciber</span>$ ${escapeHtml(item.text)}</div>`;
-        }
-        const cls = item.type === "ok" ? "term-ok" : item.type === "gold" ? "term-gold" : "term-out";
-        return `<div class="term-line ${cls}">${escapeHtml(item.text)}</div>`;
-      })
-      .join("");
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function escapeHtml(s) {
+  function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function renderLabCard(lab) {
-    const catCls = lab.category === "blue" ? "blue" : "";
-    const catLabel = lab.category === "blue" ? "BLUE TEAM / DFIR" : "RED TEAM / PENTEST";
-    return `
-      <article class="card">
-        <div class="card-media">
-          <img src="${lab.image}" alt="${escapeHtml(lab.name)}" loading="lazy" />
-          <span class="card-tag ${catCls}">${catLabel}</span>
-        </div>
-        <div class="card-body">
-          <div class="eyebrow">${escapeHtml(lab.platform)} · ${escapeHtml(lab.os)}</div>
-          <h3 class="card-title">${escapeHtml(lab.name)}</h3>
-          <p class="card-text">${escapeHtml(lab.summary)}</p>
-          <div class="tag-list">${lab.tags.map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join("")}</div>
-          <div class="card-actions">
-            <button class="btn-outline-sm" data-lab-open="${lab.id}">Ver Metodología</button>
-            <a href="${lab.repoPath}" target="_blank" rel="noopener" class="nav-link" style="padding:6px 10px;">GitHub &rarr;</a>
-          </div>
-        </div>
-      </article>`;
+  function parseRoute() {
+    const raw = window.location.hash.replace(/^#/, "") || "/";
+    if (raw.startsWith("/labs/")) {
+      const id = raw.slice("/labs/".length);
+      const lab = D.labs.find((x) => x.id === id);
+      if (lab) return { name: "lab-detail", lab };
+    }
+    if (["/", "/labs", "/projects", "/roadmap", "/content"].includes(raw)) {
+      return { name: raw };
+    }
+    return { name: "/" };
   }
 
-  function renderProjectCard(proj) {
+  function setNav(routeName) {
+    const target = routeName === "lab-detail" ? "/labs" : routeName;
+    sideNavLinks.forEach((a) => a.classList.toggle("active", a.dataset.route === target));
+    sidebar.classList.remove("open");
+  }
+
+  function renderCodeBlock(lang, code) {
+    const id = "cb_" + Math.random().toString(36).slice(2, 9);
     return `
-      <article class="card">
-        <div class="card-media">
-          <img src="${proj.image}" alt="${escapeHtml(proj.name)}" loading="lazy" />
-          <span class="card-tag gold">${escapeHtml(proj.badge)}</span>
+      <div class="code-block">
+        <div class="code-head">
+          <span>${esc(lang)}</span>
+          <button type="button" class="copy-btn" data-copy-target="${id}">Copiar</button>
         </div>
-        <div class="card-body">
-          <h3 class="card-title">${escapeHtml(proj.name)}</h3>
-          <p class="card-text">${escapeHtml(proj.summary)}</p>
-          <div class="tag-list">${proj.stack.map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join("")}</div>
-          <div class="card-actions">
-            <button class="btn-outline-sm" data-proj-open="${proj.id}">Ver Arquitectura &amp; Código</button>
+        <pre id="${id}">${esc(code)}</pre>
+      </div>`;
+  }
+
+  function renderMachineRow(lab) {
+    const isBlue = lab.category === "blue";
+    const badgeText = isBlue ? "SHERLOCK · DFIR" : "MACHINE · PENTEST";
+    return `
+      <article class="machine-row">
+        <a href="#/labs/${lab.id}" class="machine-thumb-link" title="Abrir writeup de ${esc(lab.name)}">
+          <img src="${lab.image}" alt="${esc(lab.name)}" loading="lazy" />
+          <span class="machine-thumb-badge ${isBlue ? "blue" : ""}">${badgeText}</span>
+        </a>
+        <div class="machine-info">
+          <div>
+            <div class="machine-meta">${esc(lab.platform)} · ${esc(lab.os)} · ${esc(lab.date)}</div>
+            <a href="#/labs/${lab.id}" class="machine-title-link">${esc(lab.name)}</a>
+            <p class="machine-desc">${esc(lab.summary)}</p>
+          </div>
+          <div class="tag-row">
+            ${lab.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
+            <a href="#/labs/${lab.id}" style="margin-left:auto;font-family:var(--font-mono);font-size:0.78rem;">Leer writeup &rarr;</a>
           </div>
         </div>
       </article>`;
   }
 
   function renderHome() {
-    return `
-      <section class="hero">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <div class="container hero-grid">
+    mainCol.innerHTML = `
+      <div class="eclipse-banner">
+        <img src="assets/img/hero-eclipse-cyber.png" alt="Berserk Eclipse Cybersecurity" />
+        <div class="eclipse-caption">
           <div>
-            <div class="status-pill"><span class="status-dot"></span> KALI WSL2 · HACK THE BOX · DFIR &amp; PENTESTING</div>
-            <h1>Del <span class="accent">Eclipse</span> a la <span class="gold">Terminal</span>: Ciberseguridad sin filtros.</h1>
-            <p class="hero-desc">${escapeHtml(data.profile.bio)}</p>
-            <div class="hero-actions">
-              <a href="#/labs" class="btn-primary">Explorar Labs HTB</a>
-              <a href="#/projects" class="btn-secondary">Ver Mini Proyectos</a>
-              <a href="#/roadmap" class="btn-outline-sm" style="padding:12px 18px;font-size:0.95rem;">Hoja de Ruta</a>
-            </div>
-            <div class="hero-metrics">
-              <div class="metric-box"><div class="metric-val">3 Labs</div><div class="metric-lbl">HTB Machine &amp; Sherlocks</div></div>
-              <div class="metric-box"><div class="metric-val">5 Tools</div><div class="metric-lbl">Mini Proyectos Propios</div></div>
-              <div class="metric-box"><div class="metric-val">Cisco</div><div class="metric-lbl">Intro to Cybersecurity</div></div>
-            </div>
+            <h1>Notas de Ciberseguridad · Red Team &amp; DFIR</h1>
+            <p>Documentación técnica de laboratorios Hack The Box, análisis de red en Wireshark y herramientas propias.</p>
           </div>
-
-          <div class="terminal-card">
-            <div class="terminal-head">
-              <div class="term-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
-              <span class="term-title">lymax@DESKTOP-78617TL — zsh</span>
-            </div>
-            <div class="terminal-emblem">
-              <img src="assets/img/brand-ly1337.png" alt="Ly 1337" />
-              <div class="emblem-meta">
-                <strong>OPERADOR: lymax1337</strong>
-                <span>Entorno: Kali Linux · OpenVPN HTB · Python 3</span>
-              </div>
-            </div>
-            <div class="term-body" id="termOutput"></div>
-            <form class="term-input-row" id="termForm">
-              <span class="term-prompt">$</span>
-              <input type="text" id="termInput" placeholder="escribe un comando (help, skills, labs, roadmap)..." autocomplete="off" />
-            </form>
-            <div class="term-chips">
-              <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
-              <button type="button" class="term-chip" data-cmd="skills">skills</button>
-              <button type="button" class="term-chip" data-cmd="labs">labs</button>
-              <button type="button" class="term-chip" data-cmd="projects">projects</button>
-              <button type="button" class="term-chip" data-cmd="roadmap">roadmap</button>
-              <button type="button" class="term-chip" data-cmd="clear">clear</button>
-            </div>
-          </div>
+          <a href="#/labs" style="font-family:var(--font-mono);font-size:0.82rem;">Ver todos los labs &rarr;</a>
         </div>
-      </section>
+      </div>
 
-      <section class="section">
-        <div class="container">
-          <div class="cert-panel">
-            <img src="assets/img/cisco-cyber.png" alt="Cisco Introduction to Cybersecurity" />
-            <div>
-              <div class="eyebrow">ACREDITACIÓN Y STACK TÉCNICO</div>
-              <h2 class="section-title" style="margin-bottom:8px;">Cisco Networking Academy · Introduction to Cybersecurity</h2>
-              <p class="section-sub" style="margin-bottom:14px;">Base formal en seguridad de redes, amenazas, hardening de sistemas y principios de defensa y análisis forense, aplicada directamente en laboratorios prácticos.</p>
-              <div class="tag-list" style="margin-bottom:0;">
-                ${data.arsenal.map((s) => `<span class="pill">${escapeHtml(s)}</span>`).join("")}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <h2 class="page-h1" style="font-size:1.2rem;margin-bottom:12px;">Laboratorios Recientes (clic en la imagen para abrir)</h2>
+      <div class="machine-feed">
+        ${D.labs.map(renderMachineRow).join("")}
+      </div>
 
-      <section class="section" style="padding-top:10px;">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <div class="eyebrow">EVIDENCIA PRÁCTICA</div>
-              <h2 class="section-title">Últimos Laboratorios HTB</h2>
-            </div>
-            <a href="#/labs" class="btn-outline-sm">Ver todos los labs &rarr;</a>
-          </div>
-          <div class="grid-3">${data.labs.map(renderLabCard).join("")}</div>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top:10px;">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <div class="eyebrow">HERRAMIENTAS Y AUTOMATIZACIÓN</div>
-              <h2 class="section-title">Mini Proyectos Construidos</h2>
-            </div>
-            <a href="#/projects" class="btn-outline-sm">Ver todos los proyectos &rarr;</a>
-          </div>
-          <div class="grid-3">${data.projects.slice(0, 3).map(renderProjectCard).join("")}</div>
-        </div>
-      </section>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Laboratorio</th>
+              <th>Tipo</th>
+              <th>Entorno</th>
+              <th>Dificultad</th>
+              <th>Writeup</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${D.labs.map((l) => `
+              <tr>
+                <td><a href="#/labs/${l.id}"><strong>${esc(l.name)}</strong></a></td>
+                <td>${l.category === "blue" ? "Sherlock DFIR" : "Machine"}</td>
+                <td>${esc(l.os)}</td>
+                <td>${esc(l.difficulty)}</td>
+                <td><a href="${l.repoUrl}" target="_blank" rel="noopener">GitHub</a></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
     `;
+
+    renderDefaultRail();
   }
 
-  function renderLabsPage() {
-    const filtered = data.labs.filter((l) => {
-      const okCat = labFilter === "all" || l.category === labFilter;
-      const q = labQuery.trim().toLowerCase();
+  function renderLabsList() {
+    const list = D.labs.filter((l) => {
+      const okCat = filterCat === "all" || l.category === filterCat;
+      const q = searchQ.trim().toLowerCase();
       const okQ = !q || l.name.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q) || l.tags.some((t) => t.toLowerCase().includes(q));
       return okCat && okQ;
     });
 
-    return `
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <div class="eyebrow">HACK THE BOX · RED TEAM &amp; DFIR</div>
-              <h2 class="section-title">Laboratorios Resueltos</h2>
-              <p class="section-sub">Cada laboratorio documenta el vector técnico, los scripts de apoyo y las medidas reales de remediación, sin publicar flags ni material restringido.</p>
-            </div>
-            <a href="${data.profile.writeupsRepo}" target="_blank" rel="noopener" class="btn-outline-sm">Ir a writype-HTB &rarr;</a>
-          </div>
+    mainCol.innerHTML = `
+      <div class="crumb"><a href="#/">~/inicio</a> / labs</div>
+      <h1 class="page-h1">Writeups Hack The Box</h1>
+      <p class="page-lead">Selecciona cualquier imagen o título de máquina para abrir el análisis completo paso a paso.</p>
 
-          <div class="filter-bar">
-            <div class="filter-pills">
-              <button class="filter-btn ${labFilter === "all" ? "active" : ""}" data-filter="all">Todos (${data.labs.length})</button>
-              <button class="filter-btn ${labFilter === "red" ? "active" : ""}" data-filter="red">Red Team / Machines</button>
-              <button class="filter-btn ${labFilter === "blue" ? "active" : ""}" data-filter="blue">Blue Team / Sherlocks</button>
-            </div>
-            <input type="search" id="labSearch" class="search-input" placeholder="Filtrar por herramienta o tag..." value="${escapeHtml(labQuery)}" />
-          </div>
-
-          <div class="grid-3">
-            ${filtered.length ? filtered.map(renderLabCard).join("") : `<p class="section-sub">No hay laboratorios que coincidan con "${escapeHtml(labQuery)}".</p>`}
-          </div>
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button class="f-btn ${filterCat === "all" ? "active" : ""}" data-cat="all">Todos (${D.labs.length})</button>
+          <button class="f-btn ${filterCat === "red" ? "active" : ""}" data-cat="red">Red Team / Machines</button>
+          <button class="f-btn ${filterCat === "blue" ? "active" : ""}" data-cat="blue">Blue Team / Sherlocks</button>
         </div>
-      </section>
+        <input type="search" id="labSearchInput" class="f-search" placeholder="Filtrar tag o comando..." value="${esc(searchQ)}" />
+      </div>
+
+      <div class="machine-feed">
+        ${list.length ? list.map(renderMachineRow).join("") : `<p class="page-lead">Sin resultados para "${esc(searchQ)}".</p>`}
+      </div>
     `;
-  }
 
-  function renderProjectsPage() {
-    return `
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <div class="eyebrow">TOOLING LOCAL &amp; LABORATORIOS PROPIOS</div>
-              <h2 class="section-title">Mini Proyectos de Ciberseguridad y Automatización</h2>
-              <p class="section-sub">Scripts, entornos y automatizaciones reales construidas entre Kali Linux WSL y Windows para acelerar el análisis de red, forense y divulgación técnica.</p>
-            </div>
-          </div>
-          <div class="grid-3">${data.projects.map(renderProjectCard).join("")}</div>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderRoadmapPage() {
-    return `
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <div class="eyebrow">VISIÓN DE CARRERA · SOLO CIBERSEGURIDAD</div>
-              <h2 class="section-title">Hacia dónde apuntamos</h2>
-              <p class="section-sub">Evolución técnica estructurada desde fundamentos de terminal y redes hasta operación profesional en Pentesting y Análisis SOC / DFIR.</p>
-            </div>
-          </div>
-          <div class="timeline">
-            ${data.roadmap.map((p) => `
-              <div class="phase-card ${p.type}">
-                <div class="phase-head">
-                  <h3>${escapeHtml(p.phase)}</h3>
-                  <span class="phase-status">${escapeHtml(p.status)}</span>
-                </div>
-                <ul class="phase-list">${p.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderContentPage() {
-    return `
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <div class="eyebrow">DIVULGACIÓN TÉCNICA &amp; CANALES</div>
-              <h2 class="section-title">Contenido, Repositorios y Contacto</h2>
-              <p class="section-sub">Documentación abierta en GitHub y clases prácticas paso a paso para dominar la terminal de Kali Linux sin rodeos.</p>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <article class="card">
-              <div class="card-media">
-                <img src="assets/img/hero-eclipse-cyber.png" alt="YouTube Kali Linux" />
-                <span class="card-tag">YOUTUBE · SERIE KALI DESDE CERO</span>
-              </div>
-              <div class="card-body">
-                <h3 class="card-title">Comandos Básicos de Kali Linux desde Cero</h3>
-                <p class="card-text">Primer video publicado (11:58): usuarios y permisos (<code>whoami</code>, <code>sudo su</code>), navegación (<code>pwd</code>, <code>ls -l</code>, <code>cd</code>), comodines, edición (<code>nano</code>, <code>cat</code>, <code>cp</code>) y pruebas ICMP con redirección (<code>ping -c</code>).</p>
-                <div class="card-actions">
-                  <a href="${data.profile.youtubeVideo}" target="_blank" rel="noopener" class="btn-primary">Ver Video en YouTube</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="card-media">
-                <img src="assets/img/brand-ly1337.png" alt="GitHub Kael-santoli" />
-                <span class="card-tag gold">GITHUB · KAEL-SANTOLI</span>
-              </div>
-              <div class="card-body">
-                <h3 class="card-title">Repositorios y Writeups Técnicos</h3>
-                <p class="card-text">Código fuente, scripts de análisis forense en Python (<code>utmp.py</code>, <code>xor.py</code>, <code>parse_procs.py</code>), plantillas de documentación HTB y este mismo portafolio.</p>
-                <div class="tag-list">
-                  <span class="pill">GitHub: Kael-santoli</span>
-                  <span class="pill">Alias: lymax1337</span>
-                </div>
-                <div class="card-actions">
-                  <a href="${data.profile.githubUrl}" target="_blank" rel="noopener" class="btn-primary">Perfil GitHub</a>
-                  <a href="${data.profile.writeupsRepo}" target="_blank" rel="noopener" class="btn-secondary">Repo writype-HTB</a>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
-  function bindDynamicEvents(route) {
-    if (route === "/") {
-      renderTerminalLines();
-      const form = document.getElementById("termForm");
-      const inp = document.getElementById("termInput");
-      if (form && inp) {
-        form.addEventListener("submit", (e) => {
-          e.preventDefault();
-          runTerminalCmd(inp.value);
-          inp.value = "";
-        });
-      }
-      document.querySelectorAll(".term-chip").forEach((btn) => {
-        btn.addEventListener("click", () => runTerminalCmd(btn.dataset.cmd));
+    document.querySelectorAll("[data-cat]").forEach((b) => {
+      b.addEventListener("click", () => { filterCat = b.dataset.cat; render(); });
+    });
+    const inp = document.getElementById("labSearchInput");
+    if (inp) {
+      inp.addEventListener("input", (e) => {
+        searchQ = e.target.value;
+        render();
+        const f = document.getElementById("labSearchInput");
+        if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
       });
     }
 
-    if (route === "/labs") {
-      document.querySelectorAll("[data-filter]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          labFilter = btn.dataset.filter;
-          render();
-        });
-      });
-      const srch = document.getElementById("labSearch");
-      if (srch) {
-        srch.addEventListener("input", (e) => {
-          labQuery = e.target.value;
-          render();
-          const el = document.getElementById("labSearch");
-          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-        });
-      }
-    }
+    renderDefaultRail();
+  }
 
-    document.querySelectorAll("[data-lab-open]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const lab = data.labs.find((x) => x.id === btn.dataset.labOpen);
-        if (!lab) return;
-        const html = `
-          <p>${escapeHtml(lab.details.objective)}</p>
-          <h4>// METODOLOGÍA EJECUTADA</h4>
-          <ul class="phase-list">${lab.details.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
-          <h4>// COMANDOS CLAVE</h4>
-          <div class="code-box">${escapeHtml(lab.details.snippet)}</div>
-          <h4>// REMEDIACIÓN RECOMENDADA</h4>
-          <p>${escapeHtml(lab.details.mitigation)}</p>
-          <div style="margin-top:6px;"><a href="${lab.repoPath}" target="_blank" rel="noopener" class="btn-primary">Abrir carpeta en GitHub</a></div>
-        `;
-        openModal(`${lab.platform} · ${lab.os}`, lab.name, html);
+  function renderLabDetail(lab) {
+    mainCol.innerHTML = `
+      <div class="crumb"><a href="#/">~/inicio</a> / <a href="#/labs">labs</a> / ${esc(lab.id)}</div>
+      <article class="article-box">
+        <img src="${lab.image}" alt="${esc(lab.name)}" class="article-hero-img" />
+        <div class="machine-meta">${esc(lab.platform)} · ${esc(lab.os)} · ${esc(lab.difficulty)} · ${esc(lab.date)}</div>
+        <h1 class="page-h1">${esc(lab.name)}</h1>
+        <p class="page-lead" style="margin-bottom:14px;">${esc(lab.summary)}</p>
+        <div class="tag-row" style="margin-bottom:18px;">
+          ${lab.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
+        </div>
+
+        ${lab.sections.map((sec) => `
+          <section id="sec-${sec.id}">
+            <h2>${esc(sec.title)}</h2>
+            ${(sec.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("")}
+            ${sec.code ? renderCodeBlock(sec.codeLang || "bash", sec.code) : ""}
+            ${sec.bullets ? `<ul>${sec.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+            ${sec.code2 ? renderCodeBlock(sec.code2Lang || "text", sec.code2) : ""}
+          </section>
+        `).join("")}
+      </article>
+    `;
+
+    rightRail.innerHTML = `
+      <div class="rail-card">
+        <div class="rail-title">Ficha de Máquina</div>
+        <ul class="rail-list">
+          <li><strong>Nombre:</strong> ${esc(lab.name)}</li>
+          <li><strong>OS / Tipo:</strong> ${esc(lab.os)}</li>
+          <li><strong>Nivel:</strong> ${esc(lab.difficulty)}</li>
+          <li><strong>Repo:</strong> <a href="${lab.repoUrl}" target="_blank" rel="noopener">Ver en writype-HTB &rarr;</a></li>
+        </ul>
+      </div>
+      <div class="rail-card">
+        <div class="rail-title">Índice de Contenido</div>
+        <ul class="rail-list">
+          ${lab.sections.map((s) => `<li><a href="javascript:void(0)" data-scroll="sec-${s.id}">${esc(s.title)}</a></li>`).join("")}
+        </ul>
+      </div>
+      <div class="rail-card">
+        <div class="rail-title">Otros Laboratorios</div>
+        <ul class="rail-list">
+          ${D.labs.filter((x) => x.id !== lab.id).map((x) => `<li><a href="#/labs/${x.id}">${esc(x.name)} (${esc(x.os)})</a></li>`).join("")}
+        </ul>
+      </div>
+    `;
+
+    document.querySelectorAll("[data-scroll]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const target = document.getElementById(el.dataset.scroll);
+        if (target) target.scrollIntoView({ behavior: "smooth" });
       });
     });
+  }
 
-    document.querySelectorAll("[data-proj-open]").forEach((btn) => {
+  function renderProjects() {
+    mainCol.innerHTML = `
+      <div class="crumb"><a href="#/">~/inicio</a> / projects</div>
+      <h1 class="page-h1">Mini Proyectos y Tooling Local</h1>
+      <p class="page-lead">Herramientas y laboratorios propios construidos en Python, Bash y Batch entre Kali Linux WSL y Windows.</p>
+
+      <div class="proj-grid">
+        ${D.projects.map((p) => `
+          <article class="proj-card">
+            <img src="${p.image}" alt="${esc(p.name)}" class="proj-img" loading="lazy" />
+            <div class="proj-body">
+              <div class="machine-meta">${esc(p.category)}</div>
+              <h3>${esc(p.name)}</h3>
+              <p>${esc(p.summary)}</p>
+              ${renderCodeBlock("snippet", p.code)}
+              <div class="tag-row">
+                ${p.stack.map((s) => `<span class="tag">${esc(s)}</span>`).join("")}
+                ${p.repo ? `<a href="${p.repo}" target="_blank" rel="noopener" style="margin-left:auto;font-family:var(--font-mono);font-size:0.75rem;">GitHub &rarr;</a>` : ""}
+              </div>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `;
+    renderDefaultRail();
+  }
+
+  function renderRoadmap() {
+    mainCol.innerHTML = `
+      <div class="crumb"><a href="#/">~/inicio</a> / roadmap</div>
+      <h1 class="page-h1">Hoja de Ruta en Ciberseguridad</h1>
+      <p class="page-lead">Progresión técnica enfocada exclusivamente en seguridad ofensiva, análisis forense (DFIR) y operaciones SOC.</p>
+
+      <div class="roadmap-list">
+        ${D.roadmap.map((r) => `
+          <div class="rm-card ${r.type}">
+            <div class="rm-head">
+              <h3>${esc(r.phase)}</h3>
+              <span class="rm-status">${esc(r.status)}</span>
+            </div>
+            <ul style="margin-left:18px;color:#cfc8dc;font-size:0.9rem;">
+              ${r.items.map((i) => `<li style="margin-bottom:5px;">${esc(i)}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    renderDefaultRail();
+  }
+
+  function renderContent() {
+    mainCol.innerHTML = `
+      <div class="crumb"><a href="#/">~/inicio</a> / content</div>
+      <h1 class="page-h1">YouTube, Repositorios y Perfil</h1>
+      <p class="page-lead">Contenido práctico de terminal Linux y documentación técnica en GitHub.</p>
+
+      <div class="proj-grid">
+        <article class="proj-card">
+          <img src="assets/img/hero-eclipse-cyber.png" alt="YouTube Kali Linux" class="proj-img" />
+          <div class="proj-body">
+            <div class="machine-meta">YOUTUBE · SERIE KALI LINUX</div>
+            <h3>Comandos Básicos de Kali Linux desde Cero</h3>
+            <p>Clase práctica (11:58): usuarios y permisos (<code>whoami</code>, <code>sudo su</code>), navegación (<code>pwd</code>, <code>ls -l</code>, <code>cd</code>), comodines, edición (<code>nano</code>, <code>cat</code>, <code>cp</code>) y pruebas ICMP (<code>ping -c</code>).</p>
+            <a href="${D.profile.youtubeVideo}" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:0.82rem;">Ver video en YouTube &rarr;</a>
+          </div>
+        </article>
+
+        <article class="proj-card">
+          <img src="assets/img/brand-ly1337.png" alt="GitHub Kael-santoli" class="proj-img" />
+          <div class="proj-body">
+            <div class="machine-meta">GITHUB · KAEL-SANTOLI</div>
+            <h3>Repositorio writype-HTB</h3>
+            <p>Writeups reproducibles de Archetype, Brutus y CincoDeTiburon, scripts forenses en Python (<code>utmp.py</code>, <code>xor.py</code>, <code>parse_procs.py</code>) y plantillas para futuros proyectos.</p>
+            <a href="${D.profile.writeupsRepo}" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:0.82rem;">Abrir writype-HTB &rarr;</a>
+          </div>
+        </article>
+      </div>
+    `;
+    renderDefaultRail();
+  }
+
+  function renderDefaultRail() {
+    const allTags = Array.from(new Set(D.labs.flatMap((l) => l.tags)));
+    rightRail.innerHTML = `
+      <div class="rail-card">
+        <div class="rail-title">Acreditación Verificada</div>
+        <div class="rail-cert">
+          <img src="${D.profile.certImg}" alt="Cisco" />
+          <div style="font-size:0.8rem;">
+            <strong style="color:#fff;display:block;">Cisco Networking Academy</strong>
+            <span style="color:var(--text-muted);">Introduction to Cybersecurity</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-card">
+        <div class="rail-title">Acceso Directo a Máquinas</div>
+        <ul class="rail-list">
+          ${D.labs.map((l) => `<li><a href="#/labs/${l.id}">${esc(l.name)}</a> <span style="color:var(--text-muted);font-size:0.75rem;">(${esc(l.os)})</span></li>`).join("")}
+        </ul>
+      </div>
+
+      <div class="rail-card">
+        <div class="rail-title">Etiquetas Técnicas</div>
+        <div class="tag-row">
+          ${allTags.map((t) => `<a href="#/labs" class="tag" data-quick-tag="${esc(t)}">#${esc(t)}</a>`).join("")}
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll("[data-quick-tag]").forEach((el) => {
+      el.addEventListener("click", () => {
+        filterCat = "all";
+        searchQ = el.dataset.quickTag;
+      });
+    });
+  }
+
+  function bindCopyButtons() {
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const proj = data.projects.find((x) => x.id === btn.dataset.projOpen);
-        if (!proj) return;
-        const html = `
-          <p>${escapeHtml(proj.architecture)}</p>
-          <h4>// STACK</h4>
-          <div class="tag-list">${proj.stack.map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join("")}</div>
-          <h4>// FRAGMENTO / USO REAL</h4>
-          <div class="code-box">${escapeHtml(proj.code)}</div>
-        `;
-        openModal(proj.badge, proj.name, html);
+        const pre = document.getElementById(btn.dataset.copyTarget);
+        if (!pre) return;
+        navigator.clipboard.writeText(pre.textContent || "").then(() => {
+          btn.textContent = "Copiado";
+          setTimeout(() => { btn.textContent = "Copiar"; }, 1400);
+        });
       });
     });
   }
 
   function render() {
-    const route = getRoute();
-    setActiveNav(route);
-    if (route === "/labs") root.innerHTML = renderLabsPage();
-    else if (route === "/projects") root.innerHTML = renderProjectsPage();
-    else if (route === "/roadmap") root.innerHTML = renderRoadmapPage();
-    else if (route === "/content") root.innerHTML = renderContentPage();
-    else root.innerHTML = renderHome();
-    bindDynamicEvents(route);
+    const r = parseRoute();
+    setNav(r.name);
+    if (r.name === "lab-detail") renderLabDetail(r.lab);
+    else if (r.name === "/labs") renderLabsList();
+    else if (r.name === "/projects") renderProjects();
+    else if (r.name === "/roadmap") renderRoadmap();
+    else if (r.name === "/content") renderContent();
+    else renderHome();
+    bindCopyButtons();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
