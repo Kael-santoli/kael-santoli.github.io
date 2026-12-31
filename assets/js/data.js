@@ -63,18 +63,73 @@ window.CYBER_NOTES = {
       certId: "2fe49cf8-0988-423c-8d19-3bdd67b5e410",
       image: "assets/img/badges/cisco-python-2.png",
       verifyUrl: "https://www.credly.com/org/cisco/badge/python-essentials-2"
+    },
+    {
+      name: "Computer Hardware Basics",
+      issuer: "Cisco Networking Academy",
+      date: "16 Dec 2026",
+      certId: "8dcb3c46-197d-4382-a834-50aaf16f55b0",
+      image: "assets/img/badges/cisco-hardware.png",
+      verifyUrl: "https://www.credly.com/org/cisco/badge/computer-hardware-basics"
+    },
+    {
+      name: "Data Analytics Essentials",
+      issuer: "Cisco Networking Academy",
+      date: "16 Dec 2026",
+      certId: "ac426fdf-846b-4532-a6ae-ce4c660c6f97",
+      image: "assets/img/badges/cisco-data-analytics.png",
+      verifyUrl: "https://www.credly.com/org/cisco/badge/data-analytics-essentials"
+    },
+    {
+      name: "Introduction to Data Science",
+      issuer: "Cisco Networking Academy",
+      date: "16 Dec 2026",
+      certId: "e8794752-627b-47eb-a44e-089839043159",
+      image: "assets/img/badges/cisco-data-science.png",
+      verifyUrl: "https://www.credly.com/org/cisco/badge/introduction-to-data-science"
+    },
+    {
+      name: "Qualys Enterprise TruRisk Platform Foundations",
+      issuer: "Qualys Training",
+      date: "16 Dec 2026",
+      certId: "Qualys Academy · Foundation",
+      image: "assets/img/badges/qualys-shield.png",
+      verifyUrl: "https://academy.qualys.com/"
+    },
+    {
+      name: "Vulnerability Management Foundations",
+      issuer: "Qualys Training",
+      date: "16 Dec 2026",
+      certId: "Qualys Academy · Foundation",
+      image: "assets/img/badges/qualys-shield.png",
+      verifyUrl: "https://academy.qualys.com/"
+    },
+    {
+      name: "PCI Compliance Foundations",
+      issuer: "Qualys Training",
+      date: "16 Dec 2026",
+      certId: "Qualys Academy · Foundation",
+      image: "assets/img/badges/qualys-shield.png",
+      verifyUrl: "https://academy.qualys.com/"
+    },
+    {
+      name: "Compliance Foundations",
+      issuer: "Qualys Training",
+      date: "16 Dec 2026",
+      certId: "Qualys Academy · Foundation",
+      image: "assets/img/badges/qualys-shield.png",
+      verifyUrl: "https://academy.qualys.com/"
+    },
+    {
+      name: "Sensors Foundations",
+      issuer: "Qualys Training",
+      date: "16 Dec 2026",
+      certId: "Qualys Academy · Foundation",
+      image: "assets/img/badges/qualys-shield.png",
+      verifyUrl: "https://academy.qualys.com/"
     }
   ],
-  otherCerts: [
-    { name: "Qualys Enterprise TruRisk Platform Foundations", issuer: "Qualys Training", date: "16 Dec 2026" },
-    { name: "Vulnerability Management Foundations", issuer: "Qualys Training", date: "16 Dec 2026" },
-    { name: "PCI Compliance Foundations", issuer: "Qualys Training", date: "16 Dec 2026" },
-    { name: "Compliance Foundations", issuer: "Qualys Training", date: "16 Dec 2026" },
-    { name: "Sensors Foundations", issuer: "Qualys Training", date: "16 Dec 2026" },
-    { name: "Computer Hardware Basics", issuer: "Cisco Networking Academy", date: "Cert ID: 8dcb3c46-197d-4382-a834-50aaf16f55b0" },
-    { name: "Data Analytics Essentials", issuer: "Cisco Networking Academy", date: "Cert ID: ac426fdf-846b-4532-a6ae-ce4c6f97" },
-    { name: "Introduction to Data Science", issuer: "Cisco Networking Academy", date: "Cert ID: e8794752-627b-47eb-a44e-089839043159" }
-  ],
+  otherCerts: [],
   labs: [
     {
       id: "cap",

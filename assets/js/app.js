@@ -80,7 +80,7 @@
             <h1>${esc(D.profile.fullName)} · ${esc(D.profile.alias)}</h1>
             <p>Ciberseguridad ofensiva, análisis forense DFIR, laboratorios Hack The Box y certificaciones Cisco / Fortinet / Qualys.</p>
           </div>
-          <a href="#/certs" style="font-family:var(--font-mono);font-size:0.82rem;">Ver ${D.badges.length + D.otherCerts.length} certificados &rarr;</a>
+          <a href="#/certs" style="font-family:var(--font-mono);font-size:0.82rem;">Ver ${D.badges.length} insignias &rarr;</a>
         </div>
       </div>
 
@@ -167,28 +167,6 @@
             </div>
           </div>
         `).join("")}
-      </div>
-
-      <h2 class="page-h1" style="font-size:1.15rem;margin-bottom:10px;">Certificados Adicionales (Qualys &amp; Cisco Foundations)</h2>
-      <div class="data-table-wrap" style="margin-top:0;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Certificado</th>
-              <th>Entidad</th>
-              <th>Fecha / ID</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${D.otherCerts.map((c) => `
-              <tr>
-                <td><strong>${esc(c.name)}</strong></td>
-                <td>${esc(c.issuer)}</td>
-                <td style="font-family:var(--font-mono);font-size:0.76rem;">${esc(c.date)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
       </div>
     `;
     renderDefaultRail();
@@ -341,9 +319,9 @@
       <div class="rail-card">
         <div class="rail-title">Insignias Oficiales (${D.badges.length})</div>
         <div class="rail-badges-mini">
-          ${D.badges.slice(0, 6).map((b) => `<a href="#/certs" title="${esc(b.name)}"><img src="${b.image}" alt="${esc(b.name)}" /></a>`).join("")}
+          ${D.badges.slice(0, 9).map((b) => `<a href="#/certs" title="${esc(b.name)}"><img src="${b.image}" alt="${esc(b.name)}" /></a>`).join("")}
         </div>
-        <div style="margin-top:8px;"><a href="#/certs" style="font-family:var(--font-mono);font-size:0.75rem;">Ver todas (+${D.otherCerts.length} Qualys/Cisco) &rarr;</a></div>
+        <div style="margin-top:8px;"><a href="#/certs" style="font-family:var(--font-mono);font-size:0.75rem;">Ver todas (${D.badges.length} insignias) &rarr;</a></div>
       </div>
 
       <div class="rail-card">
