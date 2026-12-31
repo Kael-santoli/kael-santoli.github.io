@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lymax1337 | Kael-santoli — Cybersecurity Portfolio &amp; HTB Labs</title>
+  <meta name="description" content="Portafolio de Ciberseguridad de Kael-santoli (lymax1337): Hack The Box Machines & Sherlocks DFIR, análisis de tráfico Wireshark, automatización Kali Linux y hoja de ruta técnica." />
+  <link rel="icon" type="image/png" href="assets/img/brand-rune.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="eclipse-ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#/" class="brand" data-route="/">
+        <img src="assets/img/brand-rune.png" alt="Marca Eclipse" class="brand-icon" />
+        <div class="brand-text">
+          <span class="brand-title">LYMAX<span>1337</span></span>
+          <span class="brand-sub">KAEL-SANTOLI // CYBERSEC</span>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="mainNav">
+        <a href="#/" data-route="/" class="nav-link active">Inicio</a>
+        <a href="#/labs" data-route="/labs" class="nav-link">Labs HTB</a>
+        <a href="#/projects" data-route="/projects" class="nav-link">Proyectos</a>
+        <a href="#/roadmap" data-route="/roadmap" class="nav-link">Roadmap</a>
+        <a href="#/content" data-route="/content" class="nav-link">Contenido</a>
+      </nav>
+
+      <a href="https://github.com/Kael-santoli/writype-HTB" target="_blank" rel="noopener" class="btn-outline-sm">
+        GitHub Repo
+      </a>
+    </div>
+  </header>
+
+  <main id="appRoot"></main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <img src="assets/img/brand-rune.png" alt="Marca" class="footer-mark" />
+        <div>
+          <div class="footer-title">lymax1337 · Kael-santoli</div>
+          <div class="footer-note">Documentación ética de Ciberseguridad, Red Team &amp; Blue Team DFIR. Sin flags ni credenciales públicas.</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#/">Inicio</a>
+        <a href="#/labs">Labs HTB</a>
+        <a href="#/projects">Proyectos</a>
+        <a href="#/roadmap">Roadmap</a>
+        <a href="https://github.com/Kael-santoli" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Viewer for Writeups & Project Architecture -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge" id="modalBadge"></span>
+          <h2 id="modalTitle"></h2>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
