@@ -24,7 +24,7 @@
       const lab = D.labs.find((x) => x.id === id);
       if (lab) return { name: "lab-detail", lab };
     }
-    if (["/", "/labs", "/projects", "/roadmap", "/content"].includes(raw)) {
+    if (["/", "/labs", "/certs", "/projects", "/roadmap", "/content"].includes(raw)) {
       return { name: raw };
     }
     return { name: "/" };
@@ -77,43 +77,32 @@
         <img src="assets/img/hero-eclipse-cyber.png" alt="Berserk Eclipse Cybersecurity" />
         <div class="eclipse-caption">
           <div>
-            <h1>Notas de Ciberseguridad · Red Team &amp; DFIR</h1>
-            <p>Documentación técnica de laboratorios Hack The Box, análisis de red en Wireshark y herramientas propias.</p>
+            <h1>${esc(D.profile.fullName)} · ${esc(D.profile.alias)}</h1>
+            <p>Ciberseguridad ofensiva, análisis forense DFIR, laboratorios Hack The Box y certificaciones Cisco / Fortinet / Qualys.</p>
           </div>
-          <a href="#/labs" style="font-family:var(--font-mono);font-size:0.82rem;">Ver todos los labs &rarr;</a>
+          <a href="#/certs" style="font-family:var(--font-mono);font-size:0.82rem;">Ver ${D.badges.length + D.otherCerts.length} certificados &rarr;</a>
         </div>
       </div>
 
-      <h2 class="page-h1" style="font-size:1.2rem;margin-bottom:12px;">Laboratorios Recientes (clic en la imagen para abrir)</h2>
+      <h2 class="page-h1" style="font-size:1.2rem;margin-bottom:12px;">Insignias Destacadas</h2>
+      <div class="cert-grid">
+        ${D.badges.slice(0, 4).map((b) => `
+          <div class="cert-card">
+            <img src="${b.image}" alt="${esc(b.name)}" />
+            <div>
+              <div class="cert-issuer">${esc(b.issuer)}</div>
+              <div class="cert-name">${esc(b.name)}</div>
+              <div class="cert-meta">${esc(b.date)} · ID: ${esc(b.certId)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <h2 class="page-h1" style="font-size:1.2rem;margin-bottom:12px;">Máquinas y Sherlocks HTB (clic en la imagen oficial para abrir)</h2>
       <div class="machine-feed">
         ${D.labs.map(renderMachineRow).join("")}
       </div>
-
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Laboratorio</th>
-              <th>Tipo</th>
-              <th>Entorno</th>
-              <th>Dificultad</th>
-              <th>Writeup</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${D.labs.map((l) => `
-              <tr>
-                <td><a href="#/labs/${l.id}"><strong>${esc(l.name)}</strong></a></td>
-                <td>${l.category === "blue" ? "Sherlock DFIR" : "Machine"}</td>
-                <td>${esc(l.os)}</td>
-                <td>${esc(l.difficulty)}</td>
-                <td><a href="${l.repoUrl}" target="_blank" rel="noopener">GitHub</a></td>
-              </tr>`).join("")}
-          </tbody>
-        </table>
-      </div>
     `;
-
     renderDefaultRail();
   }
 
@@ -127,8 +116,8 @@
 
     mainCol.innerHTML = `
       <div class="crumb"><a href="#/">~/inicio</a> / labs</div>
-      <h1 class="page-h1">Writeups Hack The Box</h1>
-      <p class="page-lead">Selecciona cualquier imagen o título de máquina para abrir el análisis completo paso a paso.</p>
+      <h1 class="page-h1">Writeups Hack The Box (${D.labs.length})</h1>
+      <p class="page-lead">Imágenes oficiales de Hack The Box. Haz clic en cualquier emblema para abrir la guía técnica completa.</p>
 
       <div class="filter-bar">
         <div class="filter-pills">
@@ -136,7 +125,7 @@
           <button class="f-btn ${filterCat === "red" ? "active" : ""}" data-cat="red">Red Team / Machines</button>
           <button class="f-btn ${filterCat === "blue" ? "active" : ""}" data-cat="blue">Blue Team / Sherlocks</button>
         </div>
-        <input type="search" id="labSearchInput" class="f-search" placeholder="Filtrar tag o comando..." value="${esc(searchQ)}" />
+        <input type="search" id="labSearchInput" class="f-search" placeholder="Filtrar tag o herramienta..." value="${esc(searchQ)}" />
       </div>
 
       <div class="machine-feed">
@@ -156,7 +145,52 @@
         if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
       });
     }
+    renderDefaultRail();
+  }
 
+  function renderCertsPage() {
+    mainCol.innerHTML = `
+      <div class="crumb"><a href="#/">~/inicio</a> / certs</div>
+      <h1 class="page-h1">Insignias Oficiales y Certificaciones</h1>
+      <p class="page-lead">Acreditaciones verificadas obtenidas por <strong>${esc(D.profile.fullName)}</strong> en Cisco Networking Academy, Fortinet Training Institute y Qualys.</p>
+
+      <div class="cert-grid">
+        ${D.badges.map((b) => `
+          <div class="cert-card">
+            <img src="${b.image}" alt="${esc(b.name)}" />
+            <div>
+              <div class="cert-issuer">${esc(b.issuer)}</div>
+              <div class="cert-name">${esc(b.name)}</div>
+              <div class="cert-meta">${esc(b.date)}</div>
+              <div class="cert-meta">ID: ${esc(b.certId)}</div>
+              <a href="${b.verifyUrl}" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:0.74rem;">Ver insignia / validar &rarr;</a>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <h2 class="page-h1" style="font-size:1.15rem;margin-bottom:10px;">Certificados Adicionales (Qualys &amp; Cisco Foundations)</h2>
+      <div class="data-table-wrap" style="margin-top:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Certificado</th>
+              <th>Entidad</th>
+              <th>Fecha / ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${D.otherCerts.map((c) => `
+              <tr>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td>${esc(c.issuer)}</td>
+                <td style="font-family:var(--font-mono);font-size:0.76rem;">${esc(c.date)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
     renderDefaultRail();
   }
 
@@ -164,12 +198,16 @@
     mainCol.innerHTML = `
       <div class="crumb"><a href="#/">~/inicio</a> / <a href="#/labs">labs</a> / ${esc(lab.id)}</div>
       <article class="article-box">
-        <img src="${lab.image}" alt="${esc(lab.name)}" class="article-hero-img" />
-        <div class="machine-meta">${esc(lab.platform)} · ${esc(lab.os)} · ${esc(lab.difficulty)} · ${esc(lab.date)}</div>
-        <h1 class="page-h1">${esc(lab.name)}</h1>
-        <p class="page-lead" style="margin-bottom:14px;">${esc(lab.summary)}</p>
-        <div class="tag-row" style="margin-bottom:18px;">
-          ${lab.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
+        <div class="article-hero-wrap">
+          <img src="${lab.image}" alt="${esc(lab.name)}" class="article-hero-img" />
+          <div>
+            <div class="machine-meta">${esc(lab.platform)} · ${esc(lab.os)} · ${esc(lab.difficulty)} · ${esc(lab.date)}</div>
+            <h1 class="page-h1">${esc(lab.name)}</h1>
+            <p class="page-lead" style="margin-bottom:10px;">${esc(lab.summary)}</p>
+            <div class="tag-row">
+              ${lab.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
+            </div>
+          </div>
         </div>
 
         ${lab.sections.map((sec) => `
@@ -201,7 +239,7 @@
         </ul>
       </div>
       <div class="rail-card">
-        <div class="rail-title">Otros Laboratorios</div>
+        <div class="rail-title">Otras Máquinas</div>
         <ul class="rail-list">
           ${D.labs.filter((x) => x.id !== lab.id).map((x) => `<li><a href="#/labs/${x.id}">${esc(x.name)} (${esc(x.os)})</a></li>`).join("")}
         </ul>
@@ -301,18 +339,15 @@
     const allTags = Array.from(new Set(D.labs.flatMap((l) => l.tags)));
     rightRail.innerHTML = `
       <div class="rail-card">
-        <div class="rail-title">Acreditación Verificada</div>
-        <div class="rail-cert">
-          <img src="${D.profile.certImg}" alt="Cisco" />
-          <div style="font-size:0.8rem;">
-            <strong style="color:#fff;display:block;">Cisco Networking Academy</strong>
-            <span style="color:var(--text-muted);">Introduction to Cybersecurity</span>
-          </div>
+        <div class="rail-title">Insignias Oficiales (${D.badges.length})</div>
+        <div class="rail-badges-mini">
+          ${D.badges.slice(0, 6).map((b) => `<a href="#/certs" title="${esc(b.name)}"><img src="${b.image}" alt="${esc(b.name)}" /></a>`).join("")}
         </div>
+        <div style="margin-top:8px;"><a href="#/certs" style="font-family:var(--font-mono);font-size:0.75rem;">Ver todas (+${D.otherCerts.length} Qualys/Cisco) &rarr;</a></div>
       </div>
 
       <div class="rail-card">
-        <div class="rail-title">Acceso Directo a Máquinas</div>
+        <div class="rail-title">Máquinas HTB (${D.labs.length})</div>
         <ul class="rail-list">
           ${D.labs.map((l) => `<li><a href="#/labs/${l.id}">${esc(l.name)}</a> <span style="color:var(--text-muted);font-size:0.75rem;">(${esc(l.os)})</span></li>`).join("")}
         </ul>
@@ -352,6 +387,7 @@
     setNav(r.name);
     if (r.name === "lab-detail") renderLabDetail(r.lab);
     else if (r.name === "/labs") renderLabsList();
+    else if (r.name === "/certs") renderCertsPage();
     else if (r.name === "/projects") renderProjects();
     else if (r.name === "/roadmap") renderRoadmap();
     else if (r.name === "/content") renderContent();
