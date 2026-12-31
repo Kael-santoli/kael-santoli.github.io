@@ -9,6 +9,14 @@ window.CYBER_NOTES = {
   },
   badges: [
     {
+      name: "PoisonedCredentials — Blue Team Lab",
+      issuer: "CyberDefenders (Network Forensics)",
+      date: "31 Dec 2026 · Easy",
+      certId: "leonardosantosllmax / lab_146",
+      image: "assets/img/cd/poisonedcredentials.png",
+      verifyUrl: "https://cyberdefenders.org/blueteam-ctf-challenges/achievements/leonardosantosllmax/poisonedcredentials/"
+    },
+    {
       name: "Ethical Hacker",
       issuer: "Cisco Networking Academy",
       date: "15 Dec 2026",
@@ -131,6 +139,52 @@ window.CYBER_NOTES = {
   ],
   otherCerts: [],
   labs: [
+    {
+      id: "poisonedcredentials",
+      name: "PoisonedCredentials",
+      platform: "CyberDefenders · Blue Team Lab",
+      category: "blue",
+      os: "Network Forensics",
+      difficulty: "Easy",
+      date: "2026-12-31",
+      image: "assets/img/cd/poisonedcredentials.png",
+      summary: "Investigación forense de red en Wireshark sobre ataques de envenenamiento de resolución de nombres (LLMNR / NBT-NS) enfocados en Credential Access y Collection.",
+      tags: ["CyberDefenders", "Wireshark", "LLMNR", "NBT-NS", "Credential Access", "Collection"],
+      repoUrl: "https://cyberdefenders.org/blueteam-ctf-challenges/achievements/leonardosantosllmax/poisonedcredentials/",
+      sections: [
+        {
+          id: "recon",
+          title: "1. Escenario y Tácticas (MITRE ATT&CK)",
+          paragraphs: [
+            "Laboratorio Blue Team de CyberDefenders centrado en análisis forense de tráfico de red para identificar captura de credenciales en redes Windows mediante abuso de protocolos multicast/broadcast de resolución de nombres."
+          ],
+          bullets: [
+            "Plataforma: CyberDefenders (Achievement verificado para leonardosantosllmax).",
+            "Categoría: Network Forensics · Nivel: Easy.",
+            "Tácticas MITRE ATT&CK: Credential Access y Collection.",
+            "Herramienta principal: Wireshark."
+          ]
+        },
+        {
+          id: "foothold",
+          title: "2. Metodología de Inspección en Wireshark",
+          paragraphs: [
+            "Filtrado de solicitudes LLMNR (UDP 5355) y NBT-NS (UDP 137) seguidas de respuestas suplantadas del host atacante y autenticación SMB/HTTP con hashes NTLMv2."
+          ],
+          codeLang: "text",
+          code: "# Filtros clave en Wireshark para detectar envenenamiento LLMNR / NBT-NS\nllmnr || nbns\nntlmssp || smb2\nhttp.authbasic || ntlmssp.auth.username"
+        },
+        {
+          id: "mitigation",
+          title: "3. Mitigación",
+          bullets: [
+            "Deshabilitar LLMNR mediante GPO (Turn off multicast name resolution) y desactivar NetBIOS over TCP/IP (NBT-NS).",
+            "Exigir firma SMB (SMB Signing) en clientes y servidores para impedir ataques de relay.",
+            "Monitorizar respuestas anómalas en puertos UDP 5355 y UDP 137 desde hosts no autorizados."
+          ]
+        }
+      ]
+    },
     {
       id: "cap",
       name: "Cap",
@@ -486,7 +540,7 @@ window.CYBER_NOTES = {
       status: "EN PROGRESO",
       type: "active",
       items: [
-        "Resolución y documentación pública en writype-HTB: Cap, Archetype, Responder, Appointment, Sequel, Brutus y CincoDeTiburon.",
+        "Resolución y documentación pública en writype-HTB y CyberDefenders: PoisonedCredentials (Network Forensics), Cap, Archetype, Responder, Appointment, Sequel, Brutus y CincoDeTiburon.",
         "Desarrollo de scripts forenses en Python para parseo binario (utmp/wtmp, TLV, XOR).",
         "Divulgación semanal de terminal y Kali Linux desde cero en YouTube y Shorts."
       ]

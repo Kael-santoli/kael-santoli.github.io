@@ -50,7 +50,8 @@
 
   function renderMachineRow(lab) {
     const isBlue = lab.category === "blue";
-    const badgeText = isBlue ? "SHERLOCK · DFIR" : "MACHINE · PENTEST";
+    const isCd = lab.platform.toLowerCase().includes("cyberdefenders");
+    const badgeText = isCd ? "CYBERDEFENDERS · DFIR" : (isBlue ? "SHERLOCK · DFIR" : "MACHINE · PENTEST");
     return `
       <article class="machine-row">
         <a href="#/labs/${lab.id}" class="machine-thumb-link" title="Abrir writeup de ${esc(lab.name)}">
@@ -98,7 +99,7 @@
         `).join("")}
       </div>
 
-      <h2 class="page-h1" style="font-size:1.2rem;margin-bottom:12px;">Máquinas y Sherlocks HTB (clic en la imagen oficial para abrir)</h2>
+      <h2 class="page-h1" style="font-size:1.2rem;margin-bottom:12px;">Labs HTB &amp; CyberDefenders (clic en la imagen para abrir)</h2>
       <div class="machine-feed">
         ${D.labs.map(renderMachineRow).join("")}
       </div>
@@ -116,8 +117,8 @@
 
     mainCol.innerHTML = `
       <div class="crumb"><a href="#/">~/inicio</a> / labs</div>
-      <h1 class="page-h1">Writeups Hack The Box (${D.labs.length})</h1>
-      <p class="page-lead">Imágenes oficiales de Hack The Box. Haz clic en cualquier emblema para abrir la guía técnica completa.</p>
+      <h1 class="page-h1">Writeups HTB &amp; CyberDefenders (${D.labs.length})</h1>
+      <p class="page-lead">Imágenes y logros oficiales verificados. Haz clic en cualquier tarjeta para abrir la guía técnica completa.</p>
 
       <div class="filter-bar">
         <div class="filter-pills">
@@ -207,7 +208,7 @@
           <li><strong>Nombre:</strong> ${esc(lab.name)}</li>
           <li><strong>OS / Tipo:</strong> ${esc(lab.os)}</li>
           <li><strong>Nivel:</strong> ${esc(lab.difficulty)}</li>
-          <li><strong>Repo:</strong> <a href="${lab.repoUrl}" target="_blank" rel="noopener">Ver en writype-HTB &rarr;</a></li>
+          <li><strong>Enlace:</strong> <a href="${lab.repoUrl}" target="_blank" rel="noopener">Ver logro / repo &rarr;</a></li>
         </ul>
       </div>
       <div class="rail-card">
@@ -325,7 +326,7 @@
       </div>
 
       <div class="rail-card">
-        <div class="rail-title">Máquinas HTB (${D.labs.length})</div>
+        <div class="rail-title">Labs HTB &amp; CyberDefenders (${D.labs.length})</div>
         <ul class="rail-list">
           ${D.labs.map((l) => `<li><a href="#/labs/${l.id}">${esc(l.name)}</a> <span style="color:var(--text-muted);font-size:0.75rem;">(${esc(l.os)})</span></li>`).join("")}
         </ul>
